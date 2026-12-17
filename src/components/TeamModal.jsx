@@ -27,7 +27,6 @@ export default function TeamModal({ isOpen, config, session, onClose }) {
   const [error, setError] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
 
-  // New user form
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -129,7 +128,7 @@ export default function TeamModal({ isOpen, config, session, onClose }) {
         className="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl bg-white dark:bg-[#222222] border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+
         <div className="px-5 py-3.5 flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800">
           <div className="flex items-center gap-2.5">
             <Users size={18} className="text-indigo-500" />
@@ -157,7 +156,6 @@ export default function TeamModal({ isOpen, config, session, onClose }) {
             </div>
           )}
 
-          {/* Shareable Team Invite Code (GitHub mode) */}
           {config?.mode === 'github' && isAdmin && (
             <div className="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -179,7 +177,6 @@ export default function TeamModal({ isOpen, config, session, onClose }) {
             </div>
           )}
 
-          {/* Members List */}
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">
               Membros Cadastrados
@@ -246,7 +243,6 @@ export default function TeamModal({ isOpen, config, session, onClose }) {
             )}
           </div>
 
-          {/* Add New Member Form (Admin only) */}
           {isAdmin && (
             <form
               onSubmit={handleAddMember}

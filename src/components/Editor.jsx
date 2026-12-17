@@ -184,7 +184,7 @@ export default function Editor({
   notePath,
   meta,
   body,
-  saveStatus, // 'saved' | 'dirty' | 'saving' | 'conflict' | 'error'
+  saveStatus,
   saveError,
   isFavorite,
   theme,
@@ -235,7 +235,6 @@ export default function Editor({
     setShowHighlightMenu(false);
   }, [notePath]);
 
-  // Auto-focus title when creating a brand new page (Notion style)
   useEffect(() => {
     if (focusTitleToken > 0) {
       setTimeout(() => {
@@ -244,7 +243,6 @@ export default function Editor({
     }
   }, [focusTitleToken]);
 
-  // Auto-grow textarea in single-pane Notion edit mode
   useEffect(() => {
     const el = textareaRef.current;
     if (!el || viewMode !== 'edit') return;
@@ -375,7 +373,6 @@ export default function Editor({
       }
     }
 
-    // Inline formatting shortcuts (Notion style)
     if (e.ctrlKey || e.metaKey) {
       const key = e.key.toLowerCase();
       if (key === 'b') {
@@ -438,7 +435,7 @@ export default function Editor({
 
   return (
     <div className="flex-1 flex flex-col h-screen min-w-0 bg-white dark:bg-[#191919]">
-      {/* Top Bar */}
+
       <header className="h-12 px-4 flex items-center justify-between gap-2 border-b border-neutral-200/80 dark:border-neutral-800 shrink-0 bg-white/90 dark:bg-[#191919]/90 backdrop-blur-sm z-20">
         <div className="flex items-center gap-2 min-w-0">
           {sidebarCollapsed && (
@@ -470,7 +467,7 @@ export default function Editor({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {/* Save Status Indicator */}
+
           <div className="hidden sm:flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800/80 text-neutral-600 dark:text-neutral-300">
             {saveStatus === 'saving' && (
               <>
@@ -504,7 +501,6 @@ export default function Editor({
             )}
           </div>
 
-          {/* Add Chart shortcut */}
           <button
             type="button"
             onClick={() => {
@@ -518,7 +514,6 @@ export default function Editor({
             <span className="hidden md:inline">+ Gráfico</span>
           </button>
 
-          {/* View Mode Switcher */}
           <div className="flex items-center rounded-lg p-0.5 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/70 dark:border-neutral-700/70">
             {[
               { id: 'edit', icon: Edit3, label: 'Editar' },
@@ -545,7 +540,6 @@ export default function Editor({
             })}
           </div>
 
-          {/* Favorite */}
           <button
             type="button"
             onClick={onToggleFavorite}
@@ -558,7 +552,6 @@ export default function Editor({
             />
           </button>
 
-          {/* Save Now */}
           <button
             type="button"
             onClick={onSave}
@@ -572,7 +565,6 @@ export default function Editor({
         </div>
       </header>
 
-      {/* Conflict or Error Banner */}
       {saveStatus === 'conflict' && (
         <div className="px-4 py-2.5 bg-rose-50 dark:bg-rose-950/50 border-b border-rose-200 dark:border-rose-800 flex flex-wrap items-center justify-between gap-2 text-xs text-rose-800 dark:text-rose-200">
           <div className="flex items-center gap-2">
@@ -606,9 +598,8 @@ export default function Editor({
         </div>
       )}
 
-      {/* Main Scrollable Document Area */}
       <div className="flex-1 overflow-y-auto">
-        {/* Cover Banner */}
+
         {meta.cover && (
           <div
             className="relative w-full h-44 sm:h-52 group transition-all"
@@ -634,7 +625,6 @@ export default function Editor({
           </div>
         )}
 
-        {/* Cover Picker Popover */}
         {showCoverPicker && (
           <div className="max-w-4xl mx-auto px-6 sm:px-10 mt-3">
             <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#222222] shadow-xl space-y-3">
@@ -705,14 +695,13 @@ export default function Editor({
           </div>
         )}
 
-        {/* Document Header (Icon, Title, Meta Controls) */}
         <div
           className={`mx-auto px-6 sm:px-12 ${
             viewMode === 'split' ? 'max-w-7xl' : 'max-w-3xl'
           }`}
         >
           <div className={meta.cover ? '-mt-9 relative z-10' : 'pt-10'}>
-            {/* Emoji Icon */}
+
             <div className="relative inline-block">
               <button
                 type="button"
@@ -741,7 +730,6 @@ export default function Editor({
               )}
             </div>
 
-            {/* Subtle Notion-style quick controls (cleanly below cover/icon, never overlapping) */}
             <div className="flex items-center gap-1.5 mt-2 mb-1 text-xs text-neutral-400">
               {!meta.cover && (
                 <button
@@ -768,7 +756,6 @@ export default function Editor({
               </button>
             </div>
 
-            {/* Editable Title */}
             <input
               ref={titleInputRef}
               value={meta.title || ''}
@@ -783,7 +770,6 @@ export default function Editor({
               className="w-full mt-1 text-3xl sm:text-4xl font-extrabold tracking-tight bg-transparent outline-none text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-300 dark:placeholder:text-neutral-700"
             />
 
-            {/* Tags & Metadata row */}
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
               {(meta.tags || []).map((tag) => (
                 <span
@@ -823,10 +809,9 @@ export default function Editor({
             </div>
           </div>
 
-          {/* Formatting Toolbar (shown in Edit or Split mode) */}
           {viewMode !== 'read' && (
             <div className="mt-5 mb-3 flex flex-wrap items-center gap-1 p-1.5 rounded-xl bg-neutral-100/80 dark:bg-neutral-900/80 border border-neutral-200/80 dark:border-neutral-800 relative">
-              {/* Inline Phrase Formatting (Notion style) */}
+
               <button
                 type="button"
                 onClick={() => wrapSelection('**', '**', 'negrito')}
@@ -876,7 +861,6 @@ export default function Editor({
                 <Link2 size={14} />
               </button>
 
-              {/* Highlight Color Picker */}
               <div className="relative">
                 <button
                   type="button"
@@ -907,7 +891,6 @@ export default function Editor({
 
               <span className="h-4 w-px bg-neutral-300 dark:bg-neutral-700 mx-0.5" />
 
-              {/* Block Inserts */}
               <button
                 type="button"
                 onClick={() => insertAtCursor('\n## Título\n')}
@@ -968,7 +951,6 @@ export default function Editor({
             </div>
           )}
 
-          {/* Floating Bubble Bar when text is selected (Notion style) */}
           {viewMode !== 'read' && hasSelection && (
             <div className="mb-2 inline-flex flex-wrap items-center gap-1 px-2 py-1 rounded-xl bg-neutral-900 dark:bg-[#2a2a2a] text-white border border-neutral-700 shadow-lg text-xs">
               <span className="text-[10px] uppercase tracking-wider text-neutral-400 px-1">
@@ -1046,7 +1028,6 @@ export default function Editor({
             </div>
           )}
 
-          {/* Body: Single-pane Notion Edit / Read / Split (fallback) */}
           <div
             className={`mt-4 pb-28 ${
               viewMode === 'split' ? 'grid grid-cols-1 lg:grid-cols-2 gap-6 items-start' : ''
@@ -1070,7 +1051,6 @@ export default function Editor({
                   }
                 />
 
-                {/* Slash Command Popover */}
                 {slashOpen && filteredSlashItems.length > 0 && (
                   <div className="absolute left-0 top-12 z-30 w-80 max-h-96 overflow-y-auto rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#242424] shadow-2xl p-1.5 space-y-0.5">
                     <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-400 flex items-center justify-between">
@@ -1129,7 +1109,6 @@ export default function Editor({
         </div>
       </div>
 
-      {/* Visual Chart Builder Modal */}
       <ChartBuilderModal
         isOpen={showChartModal}
         theme={theme}

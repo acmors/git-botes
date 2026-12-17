@@ -164,7 +164,7 @@ export default function Sidebar({
 
   return (
     <aside className="w-64 lg:w-72 shrink-0 h-screen flex flex-col border-r border-neutral-200/80 dark:border-neutral-800 bg-[#f7f7f5] dark:bg-[#202020] select-none">
-      {/* Workspace Header */}
+
       <div className="px-3.5 py-3 flex items-center justify-between border-b border-neutral-200/70 dark:border-neutral-800/80">
         <div className="flex items-center gap-2.5 min-w-0">
           <div
@@ -202,7 +202,6 @@ export default function Sidebar({
         </button>
       </div>
 
-      {/* Quick Actions */}
       <div className="p-2.5 space-y-1">
         <button
           type="button"
@@ -264,7 +263,6 @@ export default function Sidebar({
         )}
       </div>
 
-      {/* Navigation Tree */}
       <div className="flex-1 overflow-y-auto px-2 pb-4 space-y-4">
         {favoriteNotes.length > 0 && (
           <div>
@@ -320,7 +318,6 @@ export default function Sidebar({
         </div>
       </div>
 
-      {/* Footer: User & Actions */}
       <div className="p-2.5 border-t border-neutral-200/80 dark:border-neutral-800 space-y-1">
         <div className="px-2 py-1.5 flex items-center justify-between text-xs text-neutral-600 dark:text-neutral-400">
           <div className="truncate">

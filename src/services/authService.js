@@ -21,7 +21,7 @@ async function sha256Hex(text) {
       .map((b) => b.toString(16).padStart(2, '0'))
       .join('');
   }
-  // Fallback determinístico caso esteja em contexto HTTP não-localhost
+
   let h1 = 0xdeadbeef;
   let h2 = 0x41c6ce57;
   for (let i = 0; i < text.length; i++) {

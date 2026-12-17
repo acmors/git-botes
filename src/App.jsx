@@ -65,10 +65,10 @@ export default function App() {
     updatedAt: '',
   });
   const [body, setBody] = useState('');
-  const [saveStatus, setSaveStatus] = useState('saved'); // 'saved' | 'dirty' | 'saving' | 'conflict' | 'error'
+  const [saveStatus, setSaveStatus] = useState('saved');
   const [saveError, setSaveError] = useState('');
 
-  const [viewMode, setViewMode] = useState('read'); // 'read' | 'edit' | 'split'
+  const [viewMode, setViewMode] = useState('read');
   const [favorites, setFavorites] = useState(() => getFavorites());
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -78,7 +78,6 @@ export default function App() {
 
   const autosaveTimer = useRef(null);
 
-  // Apply dark/light theme class
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
@@ -91,7 +90,6 @@ export default function App() {
 
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
-  // Include unsaved draft page live in the sidebar tree
   const displayedNotes = useMemo(() => {
     if (!isDraftNew || !selectedPath) return notes;
     const liveName = sanitizeFileName(meta.title);
@@ -108,7 +106,6 @@ export default function App() {
 
   const tree = useMemo(() => buildNoteTree(displayedNotes), [displayedNotes]);
 
-  // Fetch file tree when authenticated
   const refreshTree = useCallback(
     async (autoSelectFirst = false) => {
       if (!config || !session) return;
@@ -231,14 +228,13 @@ export default function App() {
     [config, session, selectedPath, meta, body, activeSha, isDraftNew, draftFolder, notes, refreshTree]
   );
 
-  // Trigger debounced autosave when dirty
   const scheduleAutosave = useCallback(
     (nextMeta, nextBody) => {
       if (!selectedPath) return;
       setSaveStatus('dirty');
       saveDraft(selectedPath, serializeFrontmatter(nextMeta, nextBody));
       clearTimeout(autosaveTimer.current);
-      // Wait slightly longer for brand-new untitled pages so user finishes typing the title first
+
       const delay = isDraftNew ? 2500 : 2500;
       autosaveTimer.current = setTimeout(() => {
         if (isDraftNew && !(nextMeta.title || '').trim() && !(nextBody || '').trim()) {
@@ -260,7 +256,6 @@ export default function App() {
     scheduleAutosave(meta, nextBody);
   };
 
-  // Global shortcuts: Ctrl+K and Ctrl+S
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -275,7 +270,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedPath, performSave]);
 
-  // Notion-style instant page creation: no browser prompt!
   const handleCreateNote = (folderPath = '', suggestedTitle = '') => {
     clearTimeout(autosaveTimer.current);
     const today = new Date().toISOString().slice(0, 10);

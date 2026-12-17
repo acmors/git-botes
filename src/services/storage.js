@@ -101,7 +101,7 @@ export function saveDraft(path, content) {
     all[path] = { content, updatedAt: Date.now() };
     localStorage.setItem(KEYS.DRAFTS, JSON.stringify(all));
   } catch {
-    // ignore quota errors
+
   }
 }
 
@@ -113,7 +113,7 @@ export function clearDraft(path) {
     delete all[path];
     localStorage.setItem(KEYS.DRAFTS, JSON.stringify(all));
   } catch {
-    // ignore
+
   }
 }
 

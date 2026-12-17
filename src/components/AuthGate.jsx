@@ -33,16 +33,14 @@ export default function AuthGate({
   onToggleTheme,
   onComplete,
 }) {
-  // 'connect' | 'login' | 'setup-admin'
-  const [step, setStep] = useState(initialConfig ? 'login' : 'connect');
-  const [connectTab, setConnectTab] = useState('github'); // 'github' | 'invite'
 
-  // 'notion' (default clean Notion/Confluence look) | 'vibrant' (original fallback)
+  const [step, setStep] = useState(initialConfig ? 'login' : 'connect');
+  const [connectTab, setConnectTab] = useState('github');
+
   const [loginStyle, setLoginStyle] = useState(() => {
     return localStorage.getItem(LOGIN_STYLE_KEY) || 'notion';
   });
 
-  // Config state
   const [config, setConfig] = useState(
     initialConfig || {
       mode: 'github',
@@ -54,7 +52,6 @@ export default function AuthGate({
   );
   const [inviteCode, setInviteCode] = useState('');
 
-  // Auth form state
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -214,7 +211,7 @@ export default function AuthGate({
           : 'min-h-screen flex flex-col items-center justify-center p-4 bg-[#fbfbfa] dark:bg-[#191919] relative'
       }
     >
-      {/* Top-right controls: Visual style fallback + Theme toggle */}
+
       <div className="absolute top-5 right-5 flex items-center gap-2">
         <button
           type="button"
@@ -236,7 +233,7 @@ export default function AuthGate({
       </div>
 
       <div className="w-full max-w-[410px]">
-        {/* Brand Header */}
+
         <div className={isVibrant ? 'text-center mb-6' : 'mb-6 flex items-center gap-3 px-1'}>
           {isVibrant ? (
             <>
@@ -267,7 +264,6 @@ export default function AuthGate({
           )}
         </div>
 
-        {/* Main Card */}
         <div
           className={
             isVibrant
@@ -289,7 +285,6 @@ export default function AuthGate({
             </div>
           )}
 
-          {/* STEP 1: CONNECT REPO */}
           {step === 'connect' && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-neutral-100 dark:bg-[#191919] border border-neutral-200/60 dark:border-neutral-800">
@@ -434,7 +429,6 @@ export default function AuthGate({
             </div>
           )}
 
-          {/* STEP 2A: FIRST ADMIN SETUP */}
           {step === 'setup-admin' && (
             <form onSubmit={handleRegisterAdmin} className="space-y-3.5">
               <div>
@@ -494,7 +488,6 @@ export default function AuthGate({
             </form>
           )}
 
-          {/* STEP 2B: TEAM LOGIN */}
           {step === 'login' && (
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="flex items-center justify-between">

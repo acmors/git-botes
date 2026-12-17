@@ -18,7 +18,6 @@
   }
 }
 
-/* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -33,7 +32,6 @@
   @apply bg-neutral-400 dark:bg-neutral-600;
 }
 
-/* Notion-style prose */
 .notion-prose {
   line-height: 1.7;
   font-size: 0.975rem;
@@ -121,7 +119,6 @@
   @apply rounded-xl max-w-full my-4 border border-neutral-200/70 dark:border-neutral-800;
 }
 
-/* Notion-style inline phrase highlights */
 .notion-prose mark,
 .notion-prose .hl-yellow {
   @apply rounded px-1 py-0.5 bg-amber-200/70 text-neutral-900 dark:bg-amber-500/25 dark:text-amber-200;

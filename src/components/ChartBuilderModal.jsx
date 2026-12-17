@@ -95,7 +95,7 @@ export default function ChartBuilderModal({ isOpen, theme, onClose, onInsert }) 
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* Controls */}
+
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-1.5">
@@ -194,7 +194,6 @@ export default function ChartBuilderModal({ isOpen, theme, onClose, onInsert }) 
             </div>
           </div>
 
-          {/* Live Preview */}
           <div className="flex flex-col justify-center">
             <div className="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-1">
               Pré-visualização em Tempo Real

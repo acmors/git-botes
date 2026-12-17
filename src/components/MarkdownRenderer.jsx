@@ -171,7 +171,6 @@ function splitMarkdownBlocks(markdown = '') {
     });
   }
 
-  // Sub-split markdown segments for Notion callouts (> [!NOTE] ... )
   const expanded = [];
   const calloutRegex = /(^> \[!(NOTE|TIP|WARNING|IMPORTANT)\]\r?\n(?:>.*\r?\n?)*)/gm;
 
@@ -211,7 +210,6 @@ function splitMarkdownBlocks(markdown = '') {
 export default function MarkdownRenderer({ content, theme, onToggleCheckbox }) {
   const blocks = useMemo(() => splitMarkdownBlocks(content || ''), [content]);
 
-  // Keep track of global checkbox index across markdown chunks
   let checkboxCounter = 0;
 
   return (
@@ -247,7 +245,7 @@ export default function MarkdownRenderer({ content, theme, onToggleCheckbox }) {
         if (!block.content.trim()) return null;
 
         let rawHtml = marked.parse(block.content);
-        // Enable checkboxes and tag them with sequential data-checkbox-idx
+
         rawHtml = rawHtml.replace(
           /<input([^>]*?)type="checkbox"([^>]*?)>/g,
           (full, before, after) => {

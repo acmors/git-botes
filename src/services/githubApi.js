@@ -28,7 +28,7 @@ async function handleResponse(res) {
     const data = await res.json();
     if (data?.message) message = data.message;
   } catch {
-    // ignore json parse error
+
   }
   const err = new Error(message);
   err.status = res.status;
