@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    @apply bg-white text-neutral-900 dark:bg-[#191919] dark:text-[#e6e6e4];
+  }
+
+  code, pre {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-neutral-300/70 dark:bg-neutral-700/70 rounded-full;
+}
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-neutral-400 dark:bg-neutral-600;
+}
+
+/* Notion-style prose */
+.notion-prose {
+  line-height: 1.7;
+  font-size: 0.975rem;
+}
+
+.notion-prose h1 {
+  @apply text-3xl font-bold tracking-tight mt-7 mb-3 text-neutral-900 dark:text-neutral-100;
+}
+
+.notion-prose h2 {
+  @apply text-2xl font-bold tracking-tight mt-7 mb-2.5 pb-1.5 border-b border-neutral-200/80 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100;
+}
+
+.notion-prose h3 {
+  @apply text-lg font-semibold mt-5 mb-2 text-neutral-900 dark:text-neutral-100;
+}
+
+.notion-prose p {
+  @apply my-2.5 text-neutral-700 dark:text-neutral-300;
+}
+
+.notion-prose ul {
+  @apply list-disc pl-6 my-2.5 space-y-1 text-neutral-700 dark:text-neutral-300;
+}
+
+.notion-prose ol {
+  @apply list-decimal pl-6 my-2.5 space-y-1 text-neutral-700 dark:text-neutral-300;
+}
+
+.notion-prose li > input[type="checkbox"] {
+  @apply mr-2 h-4 w-4 rounded accent-indigo-600 align-middle cursor-pointer;
+}
+
+.notion-prose ul.contains-task-list,
+.notion-prose li:has(> input[type="checkbox"]) {
+  list-style: none;
+  @apply -ml-5;
+}
+
+.notion-prose a {
+  @apply text-indigo-600 dark:text-indigo-400 underline decoration-indigo-500/40 underline-offset-2 hover:decoration-indigo-500;
+}
+
+.notion-prose code:not(pre code) {
+  @apply px-1.5 py-0.5 rounded-md text-[0.86em] bg-neutral-100 dark:bg-neutral-800 text-rose-600 dark:text-rose-400 border border-neutral-200/70 dark:border-neutral-700/70;
+}
+
+.notion-prose pre {
+  @apply my-4 p-4 rounded-xl bg-neutral-950 text-neutral-100 overflow-x-auto text-sm border border-neutral-800;
+}
+
+.notion-prose blockquote {
+  @apply my-4 pl-4 py-1 border-l-[3px] border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-400 italic;
+}
+
+.notion-prose hr {
+  @apply my-6 border-neutral-200 dark:border-neutral-800;
+}
+
+.notion-prose table {
+  @apply w-full my-5 border-collapse text-sm overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800;
+}
+
+.notion-prose th {
+  @apply bg-neutral-100/90 dark:bg-neutral-800/80 font-semibold text-left px-3.5 py-2.5 border-b border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200;
+}
+
+.notion-prose td {
+  @apply px-3.5 py-2.5 border-b border-neutral-200/70 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300;
+}
+
+.notion-prose tr:last-child td {
+  @apply border-b-0;
+}
+
+.notion-prose details {
+  @apply my-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/50 px-4 py-2.5;
+}
+
+.notion-prose summary {
+  @apply cursor-pointer font-medium text-neutral-800 dark:text-neutral-200 select-none;
+}
+
+.notion-prose img {
+  @apply rounded-xl max-w-full my-4 border border-neutral-200/70 dark:border-neutral-800;
+}
+
+/* Notion-style inline phrase highlights */
+.notion-prose mark,
+.notion-prose .hl-yellow {
+  @apply rounded px-1 py-0.5 bg-amber-200/70 text-neutral-900 dark:bg-amber-500/25 dark:text-amber-200;
+}
+.notion-prose .hl-green {
+  @apply rounded px-1 py-0.5 bg-emerald-200/70 text-neutral-900 dark:bg-emerald-500/25 dark:text-emerald-200;
+}
+.notion-prose .hl-blue {
+  @apply rounded px-1 py-0.5 bg-sky-200/70 text-neutral-900 dark:bg-sky-500/25 dark:text-sky-200;
+}
+.notion-prose .hl-pink {
+  @apply rounded px-1 py-0.5 bg-rose-200/70 text-neutral-900 dark:bg-rose-500/25 dark:text-rose-200;
+}
+.notion-prose .hl-purple {
+  @apply rounded px-1 py-0.5 bg-violet-200/70 text-neutral-900 dark:bg-violet-500/25 dark:text-violet-200;
+}
+.notion-prose .hl-orange {
+  @apply rounded px-1 py-0.5 bg-orange-200/70 text-neutral-900 dark:bg-orange-500/25 dark:text-orange-200;
+}
