@@ -15,6 +15,7 @@ import {
   Heading3,
   CheckSquare,
   Sparkles,
+  Code2,
   GitBranch,
   LayoutGrid,
   PanelLeftOpen,
@@ -486,6 +487,17 @@ export default function Editor({
               title="Checklist"
             >
               <CheckSquare size={14} /> Checklist
+            </button>
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                notionEditorRef.current?.toggleCodeBlock();
+              }}
+              className="px-2 py-1 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 flex items-center gap-1"
+              title="Bloco de Código"
+            >
+              <Code2 size={14} /> Código
             </button>
             <button
               type="button"

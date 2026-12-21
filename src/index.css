@@ -144,3 +144,45 @@
 .notion-editor-content .ProseMirror td {
   @apply px-3.5 py-2.5 border border-neutral-200/70 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 align-top;
 }
+
+.hljs-comment,
+.hljs-quote {
+  color: #6b7280;
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #c084fc;
+}
+.hljs-string,
+.hljs-doctag,
+.hljs-template-variable,
+.hljs-addition {
+  color: #86efac;
+}
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-tag .hljs-attr {
+  color: #fbbf24;
+}
+.hljs-title,
+.hljs-section,
+.hljs-selector-id,
+.hljs-function .hljs-title {
+  color: #60a5fa;
+}
+.hljs-type,
+.hljs-class .hljs-title,
+.hljs-built_in {
+  color: #38bdf8;
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-name {
+  color: #f472b6;
+}
+.hljs-deletion {
+  color: #f87171;
+}

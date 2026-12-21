@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tiptap/extension-code-block-lowlight": "^3.35.3",
     "@tiptap/extension-color": "^3.35.3",
     "@tiptap/extension-highlight": "^3.35.3",
     "@tiptap/extension-link": "^3.35.3",
@@ -26,6 +27,7 @@
     "@tiptap/starter-kit": "^3.35.3",
     "chart.js": "^4.4.8",
     "dompurify": "^3.2.4",
+    "lowlight": "^3.3.0",
     "lucide-react": "^0.483.0",
     "marked": "^15.0.7",
     "mermaid": "^11.4.1",

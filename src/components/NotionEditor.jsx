@@ -38,6 +38,7 @@ import {
   MermaidBlockExtension,
   CalloutExtension,
 } from '../editor/CustomBlocks';
+import { NotionCodeBlock } from '../editor/CodeBlockNode';
 import { bodyToEditorHtml, editorHtmlToStorageBody } from '../utils/contentCodec';
 
 const TEXT_COLORS = [
@@ -273,7 +274,9 @@ const NotionEditor = forwardRef(function NotionEditor(
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
+        codeBlock: false,
       }),
+      NotionCodeBlock,
       Underline,
       TextStyle,
       Color,
@@ -480,6 +483,9 @@ const NotionEditor = forwardRef(function NotionEditor(
       },
       toggleTaskList: () => {
         editor?.chain().focus().toggleTaskList().run();
+      },
+      toggleCodeBlock: () => {
+        editor?.chain().focus().toggleCodeBlock().run();
       },
     }),
     [editor]
