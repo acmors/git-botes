@@ -145,48 +145,77 @@
   @apply px-3.5 py-2.5 border border-neutral-200/70 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 align-top;
 }
 
-.hljs-comment,
-.hljs-quote {
+.code-theme-dracula .hljs-comment,
+.code-theme-dracula .hljs-quote {
   color: #6272a4;
   font-style: italic;
 }
-.hljs-keyword,
-.hljs-selector-tag,
-.hljs-subst,
-.hljs-meta-keyword {
+.code-theme-dracula .hljs-meta {
+  color: #50fa7b;
+  font-style: italic;
+}
+.code-theme-dracula .hljs-keyword,
+.code-theme-dracula .hljs-selector-tag,
+.code-theme-dracula .hljs-meta-keyword {
   color: #ff79c6;
 }
-.hljs-string,
-.hljs-doctag,
-.hljs-template-variable,
-.hljs-addition {
+.code-theme-dracula .hljs-string,
+.code-theme-dracula .hljs-doctag,
+.code-theme-dracula .hljs-template-variable,
+.code-theme-dracula .hljs-addition {
   color: #f1fa8c;
 }
-.hljs-number,
-.hljs-literal,
-.hljs-symbol,
-.hljs-bullet {
+.code-theme-dracula .hljs-number,
+.code-theme-dracula .hljs-literal,
+.code-theme-dracula .hljs-symbol,
+.code-theme-dracula .hljs-bullet {
   color: #bd93f9;
 }
-.hljs-title,
-.hljs-section,
-.hljs-selector-id,
-.hljs-function .hljs-title,
-.hljs-attr,
-.hljs-attribute {
-  color: #50fa7b;
-}
-.hljs-type,
-.hljs-class .hljs-title,
-.hljs-built_in,
-.hljs-name {
+.code-theme-dracula .hljs-type,
+.code-theme-dracula .hljs-title.class_,
+.code-theme-dracula .hljs-class .hljs-title,
+.code-theme-dracula .hljs-built_in,
+.code-theme-dracula .hljs-name {
   color: #8be9fd;
 }
-.hljs-variable,
-.hljs-params,
-.hljs-template-tag {
-  color: #ffb86c;
+.code-theme-dracula .hljs-title,
+.code-theme-dracula .hljs-title.function_,
+.code-theme-dracula .hljs-section,
+.code-theme-dracula .hljs-selector-id,
+.code-theme-dracula .hljs-function .hljs-title,
+.code-theme-dracula .hljs-attr,
+.code-theme-dracula .hljs-attribute {
+  color: #50fa7b;
 }
-.hljs-deletion {
+.code-theme-dracula .hljs-variable,
+.code-theme-dracula .hljs-params,
+.code-theme-dracula .hljs-subst,
+.code-theme-dracula .hljs-template-tag {
+  color: #ffb86c;
+  font-style: italic;
+}
+.code-theme-dracula .hljs-deletion {
   color: #ff5555;
+}
+
+.code-theme-sql .hljs-comment,
+.code-theme-sql .hljs-quote {
+  color: #64748b;
+  font-style: italic;
+}
+.code-theme-sql .hljs-keyword,
+.code-theme-sql .hljs-built_in {
+  color: #60a5fa;
+  font-weight: 600;
+}
+.code-theme-sql .hljs-string {
+  color: #34d399;
+}
+.code-theme-sql .hljs-number,
+.code-theme-sql .hljs-literal {
+  color: #fbbf24;
+}
+.code-theme-sql .hljs-type,
+.code-theme-sql .hljs-title {
+  color: #e5e7eb;
 }

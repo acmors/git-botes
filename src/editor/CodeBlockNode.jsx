@@ -88,28 +88,46 @@ function CodeBlockNodeView({ node, updateAttributes, editor, getPos }) {
     setTimeout(() => setFormatted(false), 1400);
   };
 
+  const isSql = currentLang === 'sql';
+
   return (
-    <NodeViewWrapper className="my-4 rounded-xl overflow-hidden border border-[#44475a] bg-[#282a36] text-[#f8f8f2] shadow-md">
+    <NodeViewWrapper
+      className={
+        isSql
+          ? 'code-theme-sql my-4 rounded-xl overflow-hidden border border-[#2c313c] bg-[#16181d] text-[#e5e7eb] shadow-md'
+          : 'code-theme-dracula my-4 rounded-xl overflow-hidden border border-[#44475a] bg-[#282a36] text-[#f8f8f2] shadow-md'
+      }
+    >
       <div
         contentEditable={false}
-        className="flex items-center justify-between px-3.5 py-2 bg-[#21222c] border-b border-[#44475a]/80 text-xs select-none"
+        className={
+          isSql
+            ? 'flex items-center justify-between px-3.5 py-2 bg-[#1d2026] border-b border-[#2c313c] text-xs select-none'
+            : 'flex items-center justify-between px-3.5 py-2 bg-[#21222c] border-b border-[#44475a]/80 text-xs select-none'
+        }
       >
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5555]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#f1fa8c]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#50fa7b]" />
-          </div>
+          {!isSql && (
+            <div className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ff5555]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#f1fa8c]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#50fa7b]" />
+            </div>
+          )}
           <select
             value={currentLang}
             onChange={(e) => updateAttributes({ language: e.target.value })}
-            className="bg-transparent text-[#bd93f9] hover:text-[#f8f8f2] font-semibold outline-none cursor-pointer pr-1"
+            className={
+              isSql
+                ? 'bg-transparent text-[#60a5fa] hover:text-white font-semibold outline-none cursor-pointer pr-1'
+                : 'bg-transparent text-[#bd93f9] hover:text-[#f8f8f2] font-semibold outline-none cursor-pointer pr-1'
+            }
           >
             {LANGUAGES.map((lang) => (
               <option
                 key={lang.value}
                 value={lang.value}
-                className="bg-[#21222c] text-[#f8f8f2]"
+                className={isSql ? 'bg-[#1d2026] text-[#e5e7eb]' : 'bg-[#21222c] text-[#f8f8f2]'}
               >
                 {lang.label}
               </option>
@@ -122,7 +140,11 @@ function CodeBlockNodeView({ node, updateAttributes, editor, getPos }) {
             type="button"
             onClick={handleFormat}
             title="Auto-identar / formatar código"
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[#8be9fd] hover:bg-[#44475a]/60 transition-colors"
+            className={
+              isSql
+                ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[#60a5fa] hover:bg-white/10 transition-colors'
+                : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[#8be9fd] hover:bg-[#44475a]/60 transition-colors'
+            }
           >
             {formatted ? <Check size={12} className="text-[#50fa7b]" /> : <Wand2 size={12} />}
             <span>{formatted ? 'Formatado' : 'Formatar'}</span>
@@ -130,7 +152,11 @@ function CodeBlockNodeView({ node, updateAttributes, editor, getPos }) {
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[#f8f8f2]/75 hover:text-[#f8f8f2] hover:bg-[#44475a]/60 transition-colors"
+            className={
+              isSql
+                ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-neutral-400 hover:text-white hover:bg-white/10 transition-colors'
+                : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[#f8f8f2]/75 hover:text-[#f8f8f2] hover:bg-[#44475a]/60 transition-colors'
+            }
           >
             {copied ? <Check size={12} className="text-[#50fa7b]" /> : <Copy size={12} />}
             <span>{copied ? 'Copiado' : 'Copiar'}</span>
