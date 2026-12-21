@@ -26,7 +26,7 @@ import NotionEditor from './NotionEditor';
 import ChartBuilderModal from './ChartBuilderModal';
 import {
   COVER_PRESETS,
-  EMOJI_PRESETS,
+  EMOJI_CATEGORIES,
   resolveCoverStyle,
 } from '../utils/frontmatter';
 
@@ -54,18 +54,57 @@ export default function Editor({
   const [showCoverPicker, setShowCoverPicker] = useState(false);
   const [customCoverUrl, setCustomCoverUrl] = useState('');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [emojiCategory, setEmojiCategory] = useState('dev');
+  const [customEmoji, setCustomEmoji] = useState('');
   const [showChartModal, setShowChartModal] = useState(false);
   const [tagInput, setTagInput] = useState('');
   const [showTagInput, setShowTagInput] = useState(false);
 
   const titleInputRef = useRef(null);
   const notionEditorRef = useRef(null);
+  const emojiPickerRef = useRef(null);
+  const coverPickerRef = useRef(null);
 
   useEffect(() => {
     setShowCoverPicker(false);
     setShowEmojiPicker(false);
     setShowTagInput(false);
   }, [docId]);
+
+  useEffect(() => {
+    if (!showEmojiPicker && !showCoverPicker) return;
+
+    const handleMouseDown = (e) => {
+      if (
+        showEmojiPicker &&
+        emojiPickerRef.current &&
+        !emojiPickerRef.current.contains(e.target)
+      ) {
+        setShowEmojiPicker(false);
+      }
+      if (
+        showCoverPicker &&
+        coverPickerRef.current &&
+        !coverPickerRef.current.contains(e.target)
+      ) {
+        setShowCoverPicker(false);
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setShowEmojiPicker(false);
+        setShowCoverPicker(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleMouseDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showEmojiPicker, showCoverPicker]);
 
   useEffect(() => {
     if (focusTitleToken > 0) {
@@ -257,7 +296,7 @@ export default function Editor({
         )}
 
         {showCoverPicker && (
-          <div className="max-w-3xl mx-auto px-6 sm:px-12 mt-3 relative z-30">
+          <div ref={coverPickerRef} className="max-w-3xl mx-auto px-6 sm:px-12 mt-3 relative z-30">
             <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#222222] shadow-xl space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
@@ -328,7 +367,7 @@ export default function Editor({
 
         <div className="max-w-3xl mx-auto px-6 sm:px-12">
           <div className={meta.cover ? '-mt-9 relative z-10' : 'pt-10'}>
-            <div className="relative inline-block">
+            <div ref={emojiPickerRef} className="relative inline-block">
               <button
                 type="button"
                 onClick={() => setShowEmojiPicker((v) => !v)}
@@ -338,20 +377,93 @@ export default function Editor({
                 {meta.icon || '📄'}
               </button>
               {showEmojiPicker && (
-                <div className="absolute left-0 top-full mt-2 z-30 p-3 w-72 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#222222] shadow-xl grid grid-cols-6 gap-1">
-                  {EMOJI_PRESETS.map((emoji) => (
-                    <button
-                      key={emoji}
-                      type="button"
-                      onClick={() => {
-                        onChangeMeta({ ...meta, icon: emoji });
+                <div className="absolute left-0 top-full mt-2 z-40 p-3 w-80 sm:w-96 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#222222] shadow-2xl space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                      Escolher Ícone
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onChangeMeta({ ...meta, icon: '' });
+                          setShowEmojiPicker(false);
+                        }}
+                        className="px-2 py-0.5 rounded-md text-[11px] text-neutral-400 hover:text-rose-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                      >
+                        Remover
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowEmojiPicker(false)}
+                        className="p-1 rounded-lg text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                        title="Fechar (Esc)"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+                    {EMOJI_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setEmojiCategory(cat.id)}
+                        className={`px-2 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-colors ${
+                          emojiCategory === cat.id
+                            ? 'bg-indigo-600 text-white'
+                            : 'text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                        }`}
+                      >
+                        {cat.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-8 gap-1 max-h-48 overflow-y-auto pr-0.5">
+                    {(
+                      EMOJI_CATEGORIES.find((c) => c.id === emojiCategory) ||
+                      EMOJI_CATEGORIES[0]
+                    ).emojis.map((emoji, idx) => (
+                      <button
+                        key={`${emoji}-${idx}`}
+                        type="button"
+                        onClick={() => {
+                          onChangeMeta({ ...meta, icon: emoji });
+                          setShowEmojiPicker(false);
+                        }}
+                        className="text-xl p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                      >
+                        {emoji}
+                      </button>
+                    ))}
+                  </div>
+
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (customEmoji.trim()) {
+                        onChangeMeta({ ...meta, icon: customEmoji.trim() });
+                        setCustomEmoji('');
                         setShowEmojiPicker(false);
-                      }}
-                      className="text-xl p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                      }
+                    }}
+                    className="flex gap-1.5 pt-1 border-t border-neutral-200/80 dark:border-neutral-800"
+                  >
+                    <input
+                      value={customEmoji}
+                      onChange={(e) => setCustomEmoji(e.target.value)}
+                      placeholder="Ou cole qualquer emoji (Win + .)"
+                      className="flex-1 px-2.5 py-1.5 rounded-lg text-xs bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 outline-none focus:border-indigo-500"
+                    />
+                    <button
+                      type="submit"
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-500"
                     >
-                      {emoji}
+                      Usar
                     </button>
-                  ))}
+                  </form>
                 </div>
               )}
             </div>
