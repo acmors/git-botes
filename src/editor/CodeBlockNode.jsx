@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
 import { ReactNodeViewRenderer, NodeViewWrapper, NodeViewContent } from '@tiptap/react';
 import { common, createLowlight } from 'lowlight';
-import { Copy, Check } from 'lucide-react';
+import { Copy, Check, Wand2 } from 'lucide-react';
 
 const lowlight = createLowlight(common);
 
 const LANGUAGES = [
+  { value: 'java', label: 'Java' },
   { value: 'javascript', label: 'JavaScript' },
   { value: 'typescript', label: 'TypeScript' },
-  { value: 'java', label: 'Java' },
   { value: 'python', label: 'Python' },
   { value: 'sql', label: 'SQL' },
   { value: 'xml', label: 'HTML / XML' },
@@ -23,8 +23,48 @@ const LANGUAGES = [
   { value: 'plaintext', label: 'Texto simples' },
 ];
 
-function CodeBlockNodeView({ node, updateAttributes }) {
+function formatCodeText(code, language) {
+  const raw = (code || '').trim();
+  if (!raw) return raw;
+
+  if (language === 'json') {
+    try {
+      return JSON.stringify(JSON.parse(raw), null, 2);
+    } catch {
+      return raw;
+    }
+  }
+
+  let indent = 0;
+  const lines = raw.split(/\r?\n/);
+  const out = [];
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      out.push('');
+      continue;
+    }
+    if (/^[}\])]/.test(trimmed)) {
+      indent = Math.max(0, indent - 1);
+    }
+    out.push('  '.repeat(indent) + trimmed);
+    const opens = (trimmed.match(/[{([]/g) || []).length;
+    const closes = (trimmed.match(/[}\])]/g) || []).length;
+    const net = opens - closes;
+    if (/^[}\])]/.test(trimmed)) {
+      indent = Math.max(0, indent + net + 1);
+    } else {
+      indent = Math.max(0, indent + net);
+    }
+  }
+
+  return out.join('\n');
+}
+
+function CodeBlockNodeView({ node, updateAttributes, editor, getPos }) {
   const [copied, setCopied] = useState(false);
+  const [formatted, setFormatted] = useState(false);
   const currentLang = node.attrs.language || 'javascript';
 
   const handleCopy = () => {
@@ -33,39 +73,72 @@ function CodeBlockNodeView({ node, updateAttributes }) {
     setTimeout(() => setCopied(false), 1800);
   };
 
+  const handleFormat = () => {
+    const pos = typeof getPos === 'function' ? getPos() : null;
+    if (pos === null || !editor) return;
+    const pretty = formatCodeText(node.textContent || '', currentLang);
+    const from = pos + 1;
+    const to = pos + node.nodeSize - 1;
+    editor
+      .chain()
+      .focus()
+      .insertContentAt({ from, to }, pretty)
+      .run();
+    setFormatted(true);
+    setTimeout(() => setFormatted(false), 1400);
+  };
+
   return (
-    <NodeViewWrapper className="my-4 rounded-xl overflow-hidden border border-neutral-800 bg-[#141416] text-neutral-100">
+    <NodeViewWrapper className="my-4 rounded-xl overflow-hidden border border-[#44475a] bg-[#282a36] text-[#f8f8f2] shadow-md">
       <div
         contentEditable={false}
-        className="flex items-center justify-between px-3.5 py-2 bg-[#1c1c20] border-b border-neutral-800/90 text-xs select-none"
+        className="flex items-center justify-between px-3.5 py-2 bg-[#21222c] border-b border-[#44475a]/80 text-xs select-none"
       >
-        <select
-          value={currentLang}
-          onChange={(e) => updateAttributes({ language: e.target.value })}
-          className="bg-transparent text-neutral-300 hover:text-white font-medium outline-none cursor-pointer pr-2"
-        >
-          {LANGUAGES.map((lang) => (
-            <option
-              key={lang.value}
-              value={lang.value}
-              className="bg-[#1c1c20] text-neutral-100"
-            >
-              {lang.label}
-            </option>
-          ))}
-        </select>
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5555]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#f1fa8c]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#50fa7b]" />
+          </div>
+          <select
+            value={currentLang}
+            onChange={(e) => updateAttributes({ language: e.target.value })}
+            className="bg-transparent text-[#bd93f9] hover:text-[#f8f8f2] font-semibold outline-none cursor-pointer pr-1"
+          >
+            {LANGUAGES.map((lang) => (
+              <option
+                key={lang.value}
+                value={lang.value}
+                className="bg-[#21222c] text-[#f8f8f2]"
+              >
+                {lang.label}
+              </option>
+            ))}
+          </select>
+        </div>
 
-        <button
-          type="button"
-          onClick={handleCopy}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-neutral-400 hover:text-white hover:bg-white/10 transition-colors"
-        >
-          {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-          <span>{copied ? 'Copiado' : 'Copiar'}</span>
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={handleFormat}
+            title="Auto-identar / formatar código"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[#8be9fd] hover:bg-[#44475a]/60 transition-colors"
+          >
+            {formatted ? <Check size={12} className="text-[#50fa7b]" /> : <Wand2 size={12} />}
+            <span>{formatted ? 'Formatado' : 'Formatar'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[#f8f8f2]/75 hover:text-[#f8f8f2] hover:bg-[#44475a]/60 transition-colors"
+          >
+            {copied ? <Check size={12} className="text-[#50fa7b]" /> : <Copy size={12} />}
+            <span>{copied ? 'Copiado' : 'Copiar'}</span>
+          </button>
+        </div>
       </div>
 
-      <pre className="!my-0 !p-4 !rounded-none !border-0 !bg-transparent overflow-x-auto text-[13.5px] leading-relaxed">
+      <pre className="!my-0 !p-4 !rounded-none !border-0 !bg-transparent overflow-x-auto text-[13.5px] leading-relaxed selection:bg-[#44475a]">
         <NodeViewContent as="code" className={`language-${currentLang}`} />
       </pre>
     </NodeViewWrapper>
@@ -73,6 +146,16 @@ function CodeBlockNodeView({ node, updateAttributes }) {
 }
 
 export const NotionCodeBlock = CodeBlockLowlight.extend({
+  addKeyboardShortcuts() {
+    return {
+      Tab: () => {
+        if (this.editor.isActive('codeBlock')) {
+          return this.editor.commands.insertContent('  ');
+        }
+        return false;
+      },
+    };
+  },
   addNodeView() {
     return ReactNodeViewRenderer(CodeBlockNodeView);
   },
