@@ -106,14 +106,7 @@ function CodeBlockNodeView({ node, updateAttributes, editor, getPos }) {
             : 'flex items-center justify-between px-3.5 py-2 bg-[#21222c] border-b border-[#44475a]/80 text-xs select-none'
         }
       >
-        <div className="flex items-center gap-2.5">
-          {!isSql && (
-            <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#ff5555]" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#f1fa8c]" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#50fa7b]" />
-            </div>
-          )}
+        <div className="flex items-center gap-2">
           <select
             value={currentLang}
             onChange={(e) => updateAttributes({ language: e.target.value })}
@@ -164,8 +157,11 @@ function CodeBlockNodeView({ node, updateAttributes, editor, getPos }) {
         </div>
       </div>
 
-      <pre className="!my-0 !p-4 !rounded-none !border-0 !bg-transparent overflow-x-auto text-[13.5px] leading-relaxed selection:bg-[#44475a]">
-        <NodeViewContent as="code" className={`language-${currentLang}`} />
+      <pre
+        spellCheck={false}
+        className="!my-0 !p-4 !rounded-none !border-0 !bg-transparent overflow-x-auto text-[13.5px] leading-relaxed selection:bg-[#44475a]"
+      >
+        <NodeViewContent as="code" spellCheck={false} className={`language-${currentLang}`} />
       </pre>
     </NodeViewWrapper>
   );
