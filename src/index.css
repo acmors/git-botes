@@ -32,109 +32,115 @@
   @apply bg-neutral-400 dark:bg-neutral-600;
 }
 
-.notion-prose {
+.notion-editor-content .ProseMirror {
+  outline: none;
+  min-height: 55vh;
   line-height: 1.7;
-  font-size: 0.975rem;
+  font-size: 1rem;
+  @apply text-neutral-800 dark:text-neutral-200;
 }
 
-.notion-prose h1 {
-  @apply text-3xl font-bold tracking-tight mt-7 mb-3 text-neutral-900 dark:text-neutral-100;
+.notion-editor-content .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  @apply text-neutral-400 dark:text-neutral-600;
 }
 
-.notion-prose h2 {
-  @apply text-2xl font-bold tracking-tight mt-7 mb-2.5 pb-1.5 border-b border-neutral-200/80 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100;
+.notion-editor-content .ProseMirror h1 {
+  @apply text-3xl font-extrabold tracking-tight mt-7 mb-3 text-neutral-900 dark:text-neutral-100 leading-tight;
 }
 
-.notion-prose h3 {
-  @apply text-lg font-semibold mt-5 mb-2 text-neutral-900 dark:text-neutral-100;
+.notion-editor-content .ProseMirror h2 {
+  @apply text-2xl font-bold tracking-tight mt-6 mb-2.5 pb-1 border-b border-neutral-200/80 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 leading-snug;
 }
 
-.notion-prose p {
-  @apply my-2.5 text-neutral-700 dark:text-neutral-300;
+.notion-editor-content .ProseMirror h3 {
+  @apply text-lg font-semibold mt-5 mb-2 text-neutral-900 dark:text-neutral-100 leading-snug;
 }
 
-.notion-prose ul {
-  @apply list-disc pl-6 my-2.5 space-y-1 text-neutral-700 dark:text-neutral-300;
+.notion-editor-content .ProseMirror p {
+  @apply my-2;
 }
 
-.notion-prose ol {
-  @apply list-decimal pl-6 my-2.5 space-y-1 text-neutral-700 dark:text-neutral-300;
+.notion-editor-content .ProseMirror strong {
+  @apply font-bold text-neutral-950 dark:text-white;
 }
 
-.notion-prose li > input[type="checkbox"] {
-  @apply mr-2 h-4 w-4 rounded accent-indigo-600 align-middle cursor-pointer;
+.notion-editor-content .ProseMirror ul:not([data-type="taskList"]) {
+  @apply list-disc pl-6 my-2.5 space-y-1;
 }
 
-.notion-prose ul.contains-task-list,
-.notion-prose li:has(> input[type="checkbox"]) {
+.notion-editor-content .ProseMirror ol {
+  @apply list-decimal pl-6 my-2.5 space-y-1;
+}
+
+.notion-editor-content .ProseMirror ul[data-type="taskList"] {
   list-style: none;
-  @apply -ml-5;
+  @apply pl-0 my-2.5 space-y-1.5;
 }
 
-.notion-prose a {
-  @apply text-indigo-600 dark:text-indigo-400 underline decoration-indigo-500/40 underline-offset-2 hover:decoration-indigo-500;
+.notion-editor-content .ProseMirror ul[data-type="taskList"] li {
+  @apply flex items-start gap-2.5;
 }
 
-.notion-prose code:not(pre code) {
-  @apply px-1.5 py-0.5 rounded-md text-[0.86em] bg-neutral-100 dark:bg-neutral-800 text-rose-600 dark:text-rose-400 border border-neutral-200/70 dark:border-neutral-700/70;
+.notion-editor-content .ProseMirror ul[data-type="taskList"] li > label {
+  @apply mt-1 select-none cursor-pointer shrink-0;
 }
 
-.notion-prose pre {
-  @apply my-4 p-4 rounded-xl bg-neutral-950 text-neutral-100 overflow-x-auto text-sm border border-neutral-800;
+.notion-editor-content .ProseMirror ul[data-type="taskList"] li > label > input[type="checkbox"] {
+  @apply h-4 w-4 rounded accent-indigo-600 cursor-pointer;
 }
 
-.notion-prose blockquote {
+.notion-editor-content .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div {
+  @apply line-through opacity-55;
+}
+
+.notion-editor-content .ProseMirror ul[data-type="taskList"] li > div {
+  @apply flex-1 min-w-0;
+}
+
+.notion-editor-content .ProseMirror ul[data-type="taskList"] li > div > p {
+  @apply my-0;
+}
+
+.notion-editor-content .ProseMirror blockquote {
   @apply my-4 pl-4 py-1 border-l-[3px] border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-400 italic;
 }
 
-.notion-prose hr {
+.notion-editor-content .ProseMirror code:not(pre code) {
+  @apply px-1.5 py-0.5 rounded-md text-[0.86em] bg-neutral-100 dark:bg-neutral-800 text-rose-600 dark:text-rose-400 border border-neutral-200/70 dark:border-neutral-700/70;
+}
+
+.notion-editor-content .ProseMirror pre {
+  @apply my-4 p-4 rounded-xl bg-neutral-950 text-neutral-100 overflow-x-auto text-sm border border-neutral-800;
+}
+
+.notion-editor-content .ProseMirror pre code {
+  @apply bg-transparent border-0 p-0 text-inherit;
+}
+
+.notion-editor-content .ProseMirror hr {
   @apply my-6 border-neutral-200 dark:border-neutral-800;
 }
 
-.notion-prose table {
+.notion-editor-content .ProseMirror a {
+  @apply text-indigo-600 dark:text-indigo-400 underline decoration-indigo-500/40 underline-offset-2 hover:decoration-indigo-500 cursor-pointer;
+}
+
+.notion-editor-content .ProseMirror mark {
+  @apply rounded px-1 py-0.5;
+}
+
+.notion-editor-content .ProseMirror table {
   @apply w-full my-5 border-collapse text-sm overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800;
 }
 
-.notion-prose th {
-  @apply bg-neutral-100/90 dark:bg-neutral-800/80 font-semibold text-left px-3.5 py-2.5 border-b border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200;
+.notion-editor-content .ProseMirror th {
+  @apply bg-neutral-100/90 dark:bg-neutral-800/80 font-semibold text-left px-3.5 py-2.5 border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200;
 }
 
-.notion-prose td {
-  @apply px-3.5 py-2.5 border-b border-neutral-200/70 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300;
-}
-
-.notion-prose tr:last-child td {
-  @apply border-b-0;
-}
-
-.notion-prose details {
-  @apply my-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/50 px-4 py-2.5;
-}
-
-.notion-prose summary {
-  @apply cursor-pointer font-medium text-neutral-800 dark:text-neutral-200 select-none;
-}
-
-.notion-prose img {
-  @apply rounded-xl max-w-full my-4 border border-neutral-200/70 dark:border-neutral-800;
-}
-
-.notion-prose mark,
-.notion-prose .hl-yellow {
-  @apply rounded px-1 py-0.5 bg-amber-200/70 text-neutral-900 dark:bg-amber-500/25 dark:text-amber-200;
-}
-.notion-prose .hl-green {
-  @apply rounded px-1 py-0.5 bg-emerald-200/70 text-neutral-900 dark:bg-emerald-500/25 dark:text-emerald-200;
-}
-.notion-prose .hl-blue {
-  @apply rounded px-1 py-0.5 bg-sky-200/70 text-neutral-900 dark:bg-sky-500/25 dark:text-sky-200;
-}
-.notion-prose .hl-pink {
-  @apply rounded px-1 py-0.5 bg-rose-200/70 text-neutral-900 dark:bg-rose-500/25 dark:text-rose-200;
-}
-.notion-prose .hl-purple {
-  @apply rounded px-1 py-0.5 bg-violet-200/70 text-neutral-900 dark:bg-violet-500/25 dark:text-violet-200;
-}
-.notion-prose .hl-orange {
-  @apply rounded px-1 py-0.5 bg-orange-200/70 text-neutral-900 dark:bg-orange-500/25 dark:text-orange-200;
+.notion-editor-content .ProseMirror td {
+  @apply px-3.5 py-2.5 border border-neutral-200/70 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 align-top;
 }

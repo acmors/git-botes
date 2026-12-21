@@ -67,7 +67,7 @@ export default function ChartBuilderModal({ isOpen, theme, onClose, onInsert }) 
   };
 
   const handleInsert = () => {
-    onInsert(`\n\`\`\`chart\n${jsonPreview}\n\`\`\`\n`);
+    onInsert(jsonPreview);
     onClose();
   };
 

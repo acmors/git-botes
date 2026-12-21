@@ -2,9 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   Save,
   Star,
-  Eye,
-  Columns2,
-  Edit3,
   BarChart3,
   Image as ImageIcon,
   Smile,
@@ -16,27 +13,15 @@ import {
   Heading1,
   Heading2,
   Heading3,
-  List,
-  ListOrdered,
-  Minus,
-  Bold,
-  Italic,
-  Underline,
-  Strikethrough,
-  Highlighter,
-  Link2,
   CheckSquare,
-  Quote,
-  Table,
-  Code2,
+  Sparkles,
   GitBranch,
   LayoutGrid,
-  ChevronRight,
   PanelLeftOpen,
   X,
   RefreshCw,
 } from 'lucide-react';
-import MarkdownRenderer from './MarkdownRenderer';
+import NotionEditor from './NotionEditor';
 import ChartBuilderModal from './ChartBuilderModal';
 import {
   COVER_PRESETS,
@@ -44,143 +29,8 @@ import {
   resolveCoverStyle,
 } from '../utils/frontmatter';
 
-const HIGHLIGHT_COLORS = [
-  { id: 'hl-yellow', label: 'Amarelo', dot: '#f59e0b' },
-  { id: 'hl-green', label: 'Verde', dot: '#10b981' },
-  { id: 'hl-blue', label: 'Azul', dot: '#0ea5e9' },
-  { id: 'hl-pink', label: 'Rosa', dot: '#f43f5e' },
-  { id: 'hl-purple', label: 'Roxo', dot: '#8b5cf6' },
-  { id: 'hl-orange', label: 'Laranja', dot: '#f97316' },
-];
-
-const SLASH_ITEMS = [
-  {
-    id: 'h1',
-    keywords: 'titulo h1 heading grande',
-    label: 'Título 1',
-    desc: 'Título principal de seção (#)',
-    icon: Heading1,
-    snippet: '# ',
-  },
-  {
-    id: 'h2',
-    keywords: 'titulo h2 heading medio subtitulo',
-    label: 'Título 2',
-    desc: 'Subtítulo de seção (##)',
-    icon: Heading2,
-    snippet: '## ',
-  },
-  {
-    id: 'h3',
-    keywords: 'titulo h3 heading pequeno',
-    label: 'Título 3',
-    desc: 'Título menor (###)',
-    icon: Heading3,
-    snippet: '### ',
-  },
-  {
-    id: 'checklist',
-    keywords: 'checklist tarefa todo lista',
-    label: 'Lista de Tarefas (Checklist)',
-    desc: 'Caixas interativas clicáveis',
-    icon: CheckSquare,
-    snippet: '- [ ] ',
-  },
-  {
-    id: 'bullet',
-    keywords: 'lista marcadores bullet topicos',
-    label: 'Lista com Marcadores',
-    desc: 'Lista simples de tópicos',
-    icon: List,
-    snippet: '- ',
-  },
-  {
-    id: 'numbered',
-    keywords: 'lista numerada passos ordem',
-    label: 'Lista Numerada',
-    desc: 'Lista ordenada (1, 2, 3...)',
-    icon: ListOrdered,
-    snippet: '1. ',
-  },
-  {
-    id: 'quote',
-    keywords: 'citacao quote frase destaque',
-    label: 'Citação',
-    desc: 'Destaca uma frase ou referência',
-    icon: Quote,
-    snippet: '> ',
-  },
-  {
-    id: 'callout',
-    keywords: 'callout alerta dica nota aviso',
-    label: 'Bloco Callout (Destaque)',
-    desc: 'Caixa colorida de Dica, Nota ou Alerta',
-    icon: Quote,
-    snippet: '> [!TIP]\n> **Dica:** Escreva seu destaque importante aqui.\n',
-  },
-  {
-    id: 'chart',
-    keywords: 'grafico chart barra linha pizza rosca radar',
-    label: 'Gráfico Interativo (Chart.js)',
-    desc: 'Barras, Linha, Área, Rosca, Pizza ou Radar',
-    icon: BarChart3,
-    action: 'openChartModal',
-  },
-  {
-    id: 'kpi',
-    keywords: 'kpi card metrica indicador numero',
-    label: 'Cards de KPI / Métricas',
-    desc: 'Painel com indicadores destacados',
-    icon: LayoutGrid,
-    snippet:
-      '```kpi\n[\n  { "label": "Receita", "value": "R$ 48k", "delta": "+14%", "color": "emerald" },\n  { "label": "Usuários", "value": "1.240", "delta": "+8%", "color": "indigo" }\n]\n```\n',
-  },
-  {
-    id: 'mermaid',
-    keywords: 'diagrama mermaid fluxo fluxograma sequencia',
-    label: 'Diagrama Mermaid',
-    desc: 'Fluxogramas, sequências e mapas mentais',
-    icon: GitBranch,
-    snippet:
-      '```mermaid\nflowchart LR\n    A["Início"] --> B["Processo"]\n    B --> C["Entrega"]\n```\n',
-  },
-  {
-    id: 'table',
-    keywords: 'tabela table coluna linha',
-    label: 'Tabela Organizada',
-    desc: 'Tabela Markdown estilizada',
-    icon: Table,
-    snippet:
-      '| Coluna 1 | Coluna 2 | Status |\n| :--- | :--- | :--- |\n| Item A | Detalhe | ✅ Feito |\n| Item B | Detalhe | 🚀 Em progresso |\n',
-  },
-  {
-    id: 'toggle',
-    keywords: 'toggle expansivel recolhivel details',
-    label: 'Bloco Expansível (Toggle)',
-    desc: 'Conteúdo recolhível estilo Notion',
-    icon: ChevronRight,
-    snippet:
-      '<details>\n<summary>Clique para expandir</summary>\n\nConteúdo oculto aqui...\n\n</details>\n',
-  },
-  {
-    id: 'code',
-    keywords: 'codigo code bloco javascript',
-    label: 'Bloco de Código',
-    desc: 'Trecho de código formatado',
-    icon: Code2,
-    snippet: '```javascript\nconsole.log("Olá, GitNotes!");\n```\n',
-  },
-  {
-    id: 'divider',
-    keywords: 'divisor linha separador hr',
-    label: 'Linha Divisória',
-    desc: 'Separa seções visualmente',
-    icon: Minus,
-    snippet: '\n---\n\n',
-  },
-];
-
 export default function Editor({
+  docId,
   notePath,
   meta,
   body,
@@ -188,12 +38,12 @@ export default function Editor({
   saveError,
   isFavorite,
   theme,
-  viewMode,
   focusTitleToken,
   sidebarCollapsed,
   onExpandSidebar,
-  onChangeViewMode,
   onChangeMeta,
+  onTitleFocusChange,
+  onTitleCommit,
   onChangeBody,
   onSave,
   onForceOverwrite,
@@ -206,34 +56,15 @@ export default function Editor({
   const [showChartModal, setShowChartModal] = useState(false);
   const [tagInput, setTagInput] = useState('');
   const [showTagInput, setShowTagInput] = useState(false);
-  const [slashOpen, setSlashOpen] = useState(false);
-  const [slashQuery, setSlashQuery] = useState('');
-  const [slashActiveIdx, setSlashActiveIdx] = useState(0);
-  const [hasSelection, setHasSelection] = useState(false);
-  const [showHighlightMenu, setShowHighlightMenu] = useState(false);
 
   const titleInputRef = useRef(null);
-  const textareaRef = useRef(null);
-
-  const filteredSlashItems = slashQuery
-    ? SLASH_ITEMS.filter((item) => {
-        const q = slashQuery.toLowerCase();
-        return (
-          item.label.toLowerCase().includes(q) ||
-          (item.keywords || '').includes(q) ||
-          item.desc.toLowerCase().includes(q)
-        );
-      })
-    : SLASH_ITEMS;
+  const notionEditorRef = useRef(null);
 
   useEffect(() => {
     setShowCoverPicker(false);
     setShowEmojiPicker(false);
-    setSlashOpen(false);
-    setSlashQuery('');
-    setHasSelection(false);
-    setShowHighlightMenu(false);
-  }, [notePath]);
+    setShowTagInput(false);
+  }, [docId]);
 
   useEffect(() => {
     if (focusTitleToken > 0) {
@@ -242,175 +73,6 @@ export default function Editor({
       }, 20);
     }
   }, [focusTitleToken]);
-
-  useEffect(() => {
-    const el = textareaRef.current;
-    if (!el || viewMode !== 'edit') return;
-    el.style.height = 'auto';
-    el.style.height = `${Math.max(el.scrollHeight, 420)}px`;
-  }, [body, viewMode, notePath]);
-
-  const insertAtCursor = (snippet) => {
-    const el = textareaRef.current;
-    if (!el) {
-      onChangeBody((body || '') + '\n' + snippet);
-      return;
-    }
-    const start = el.selectionStart ?? body.length;
-    const end = el.selectionEnd ?? body.length;
-    const before = body.slice(0, start);
-    const after = body.slice(end);
-    const next = before + snippet + after;
-    onChangeBody(next);
-    requestAnimationFrame(() => {
-      el.focus();
-      const pos = start + snippet.length;
-      el.setSelectionRange(pos, pos);
-    });
-  };
-
-  const wrapSelection = (prefix, suffix, placeholder = 'texto') => {
-    const el = textareaRef.current;
-    if (!el) {
-      onChangeBody((body || '') + `${prefix}${placeholder}${suffix}`);
-      return;
-    }
-    const start = el.selectionStart ?? body.length;
-    const end = el.selectionEnd ?? body.length;
-    const selected = body.slice(start, end);
-    const inner = selected || placeholder;
-    const next = body.slice(0, start) + prefix + inner + suffix + body.slice(end);
-    onChangeBody(next);
-    setShowHighlightMenu(false);
-    setHasSelection(false);
-    requestAnimationFrame(() => {
-      el.focus();
-      const selStart = start + prefix.length;
-      const selEnd = selStart + inner.length;
-      el.setSelectionRange(selStart, selEnd);
-    });
-  };
-
-  const handleSelectionCheck = () => {
-    const el = textareaRef.current;
-    if (!el) return;
-    setHasSelection(el.selectionEnd > el.selectionStart);
-  };
-
-  const handleTextareaChange = (e) => {
-    const val = e.target.value;
-    onChangeBody(val);
-    const cursor = e.target.selectionStart;
-    const lineStart = val.lastIndexOf('\n', cursor - 1) + 1;
-    const currentLine = val.slice(lineStart, cursor);
-    const slashMatch = currentLine.match(/^\/([a-zA-Z0-9À-ÿ]*)$/);
-    if (slashMatch) {
-      setSlashOpen(true);
-      setSlashQuery(slashMatch[1] || '');
-      setSlashActiveIdx(0);
-    } else {
-      setSlashOpen(false);
-      setSlashQuery('');
-    }
-  };
-
-  const handleSlashSelect = (item) => {
-    setSlashOpen(false);
-    setSlashQuery('');
-    const el = textareaRef.current;
-    if (el) {
-      const cursor = el.selectionStart;
-      const lineStart = body.lastIndexOf('\n', cursor - 1) + 1;
-      const currentLine = body.slice(lineStart, cursor);
-      if (currentLine.startsWith('/')) {
-        const before = body.slice(0, lineStart);
-        const after = body.slice(cursor);
-        if (item.action === 'openChartModal') {
-          onChangeBody(before + after);
-          setShowChartModal(true);
-          return;
-        }
-        const next = before + item.snippet + after;
-        onChangeBody(next);
-        requestAnimationFrame(() => {
-          el.focus();
-          const pos = before.length + item.snippet.length;
-          el.setSelectionRange(pos, pos);
-        });
-        return;
-      }
-    }
-    if (item.action === 'openChartModal') {
-      setShowChartModal(true);
-    } else if (item.snippet) {
-      insertAtCursor(item.snippet);
-    }
-  };
-
-  const handleEditorKeyDown = (e) => {
-    if (slashOpen && filteredSlashItems.length > 0) {
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setSlashActiveIdx((prev) => (prev + 1) % filteredSlashItems.length);
-        return;
-      }
-      if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setSlashActiveIdx(
-          (prev) => (prev - 1 + filteredSlashItems.length) % filteredSlashItems.length
-        );
-        return;
-      }
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        handleSlashSelect(filteredSlashItems[slashActiveIdx] || filteredSlashItems[0]);
-        return;
-      }
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        setSlashOpen(false);
-        return;
-      }
-    }
-
-    if (e.ctrlKey || e.metaKey) {
-      const key = e.key.toLowerCase();
-      if (key === 'b') {
-        e.preventDefault();
-        wrapSelection('**', '**', 'negrito');
-      } else if (key === 'i') {
-        e.preventDefault();
-        wrapSelection('*', '*', 'itálico');
-      } else if (key === 'u') {
-        e.preventDefault();
-        wrapSelection('<u>', '</u>', 'sublinhado');
-      } else if (key === 'e') {
-        e.preventDefault();
-        wrapSelection('`', '`', 'código');
-      } else if (e.shiftKey && key === 'h') {
-        e.preventDefault();
-        wrapSelection('<mark class="hl-yellow">', '</mark>', 'destaque');
-      }
-    }
-  };
-
-  const handleToggleCheckbox = (checkboxIndex) => {
-    let seen = 0;
-    const updated = body.replace(
-      /^(\s*[-*+]\s+\[)([ xX])(\])/gm,
-      (full, prefix, mark, suffix) => {
-        if (seen === checkboxIndex) {
-          seen++;
-          return `${prefix}${mark === ' ' ? 'x' : ' '}${suffix}`;
-        }
-        seen++;
-        return full;
-      }
-    );
-    if (updated !== body) {
-      onChangeBody(updated);
-    }
-  };
 
   const handleAddTag = (e) => {
     e.preventDefault();
@@ -435,7 +97,6 @@ export default function Editor({
 
   return (
     <div className="flex-1 flex flex-col h-screen min-w-0 bg-white dark:bg-[#191919]">
-
       <header className="h-12 px-4 flex items-center justify-between gap-2 border-b border-neutral-200/80 dark:border-neutral-800 shrink-0 bg-white/90 dark:bg-[#191919]/90 backdrop-blur-sm z-20">
         <div className="flex items-center gap-2 min-w-0">
           {sidebarCollapsed && (
@@ -467,7 +128,6 @@ export default function Editor({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-
           <div className="hidden sm:flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800/80 text-neutral-600 dark:text-neutral-300">
             {saveStatus === 'saving' && (
               <>
@@ -503,42 +163,13 @@ export default function Editor({
 
           <button
             type="button"
-            onClick={() => {
-              if (viewMode === 'read') onChangeViewMode('edit');
-              setShowChartModal(true);
-            }}
+            onClick={() => setShowChartModal(true)}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 transition-colors"
             title="Inserir Gráfico Interativo"
           >
             <BarChart3 size={14} />
             <span className="hidden md:inline">+ Gráfico</span>
           </button>
-
-          <div className="flex items-center rounded-lg p-0.5 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/70 dark:border-neutral-700/70">
-            {[
-              { id: 'edit', icon: Edit3, label: 'Editar' },
-              { id: 'read', icon: Eye, label: 'Leitura' },
-              { id: 'split', icon: Columns2, label: 'Dividido' },
-            ].map((m) => {
-              const Icon = m.icon;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => onChangeViewMode(m.id)}
-                  title={m.label}
-                  className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition-colors ${
-                    viewMode === m.id
-                      ? 'bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white shadow-2xs'
-                      : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'
-                  }`}
-                >
-                  <Icon size={13} />
-                  <span className="hidden lg:inline">{m.label}</span>
-                </button>
-              );
-            })}
-          </div>
 
           <button
             type="button"
@@ -599,7 +230,6 @@ export default function Editor({
       )}
 
       <div className="flex-1 overflow-y-auto">
-
         {meta.cover && (
           <div
             className="relative w-full h-44 sm:h-52 group transition-all"
@@ -626,7 +256,7 @@ export default function Editor({
         )}
 
         {showCoverPicker && (
-          <div className="max-w-4xl mx-auto px-6 sm:px-10 mt-3">
+          <div className="max-w-3xl mx-auto px-6 sm:px-12 mt-3 relative z-30">
             <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#222222] shadow-xl space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
@@ -695,13 +325,8 @@ export default function Editor({
           </div>
         )}
 
-        <div
-          className={`mx-auto px-6 sm:px-12 ${
-            viewMode === 'split' ? 'max-w-7xl' : 'max-w-3xl'
-          }`}
-        >
+        <div className="max-w-3xl mx-auto px-6 sm:px-12">
           <div className={meta.cover ? '-mt-9 relative z-10' : 'pt-10'}>
-
             <div className="relative inline-block">
               <button
                 type="button"
@@ -759,11 +384,18 @@ export default function Editor({
             <input
               ref={titleInputRef}
               value={meta.title || ''}
+              onFocus={() => onTitleFocusChange?.(true)}
+              onBlur={() => {
+                onTitleFocusChange?.(false);
+                onTitleCommit?.();
+              }}
               onChange={(e) => onChangeMeta({ ...meta, title: e.target.value })}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
-                  textareaRef.current?.focus();
+                  onTitleFocusChange?.(false);
+                  onTitleCommit?.();
+                  notionEditorRef.current?.focusStart();
                 }
               }}
               placeholder="Sem título"
@@ -809,302 +441,102 @@ export default function Editor({
             </div>
           </div>
 
-          {viewMode !== 'read' && (
-            <div className="mt-5 mb-3 flex flex-wrap items-center gap-1 p-1.5 rounded-xl bg-neutral-100/80 dark:bg-neutral-900/80 border border-neutral-200/80 dark:border-neutral-800 relative">
+          <div className="mt-4 mb-5 flex flex-wrap items-center gap-1 p-1.5 rounded-xl bg-neutral-100/70 dark:bg-neutral-900/70 border border-neutral-200/70 dark:border-neutral-800">
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                notionEditorRef.current?.toggleHeading(1);
+              }}
+              className="px-2 py-1 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 flex items-center gap-1"
+              title="Título 1 (H1)"
+            >
+              <Heading1 size={14} /> H1
+            </button>
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                notionEditorRef.current?.toggleHeading(2);
+              }}
+              className="px-2 py-1 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 flex items-center gap-1"
+              title="Título 2 (H2)"
+            >
+              <Heading2 size={14} /> H2
+            </button>
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                notionEditorRef.current?.toggleHeading(3);
+              }}
+              className="px-2 py-1 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 flex items-center gap-1"
+              title="Título 3 (H3)"
+            >
+              <Heading3 size={14} /> H3
+            </button>
+            <span className="h-4 w-px bg-neutral-300 dark:bg-neutral-700 mx-0.5" />
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                notionEditorRef.current?.toggleTaskList();
+              }}
+              className="px-2 py-1 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 flex items-center gap-1"
+              title="Checklist"
+            >
+              <CheckSquare size={14} /> Checklist
+            </button>
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                notionEditorRef.current?.insertCallout();
+              }}
+              className="px-2 py-1 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 flex items-center gap-1"
+              title="Callout"
+            >
+              <Sparkles size={14} /> Callout
+            </button>
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                notionEditorRef.current?.insertKpi();
+              }}
+              className="px-2 py-1 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 flex items-center gap-1"
+              title="Cards KPI"
+            >
+              <LayoutGrid size={14} /> KPI
+            </button>
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                notionEditorRef.current?.insertMermaid();
+              }}
+              className="px-2 py-1 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 flex items-center gap-1"
+              title="Diagrama Mermaid"
+            >
+              <GitBranch size={14} /> Diagrama
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowChartModal(true)}
+              className="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-500 flex items-center gap-1 ml-auto"
+            >
+              <BarChart3 size={14} /> Inserir Gráfico
+            </button>
+          </div>
 
-              <button
-                type="button"
-                onClick={() => wrapSelection('**', '**', 'negrito')}
-                className="p-1.5 rounded-lg text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800"
-                title="Negrito (Ctrl+B)"
-              >
-                <Bold size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => wrapSelection('*', '*', 'itálico')}
-                className="p-1.5 rounded-lg text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800"
-                title="Itálico (Ctrl+I)"
-              >
-                <Italic size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => wrapSelection('<u>', '</u>', 'sublinhado')}
-                className="p-1.5 rounded-lg text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800"
-                title="Sublinhado (Ctrl+U)"
-              >
-                <Underline size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => wrapSelection('~~', '~~', 'tachado')}
-                className="p-1.5 rounded-lg text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800"
-                title="Tachado"
-              >
-                <Strikethrough size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => wrapSelection('`', '`', 'código')}
-                className="p-1.5 rounded-lg text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800"
-                title="Código inline (Ctrl+E)"
-              >
-                <Code2 size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => wrapSelection('[', '](https://)', 'link')}
-                className="p-1.5 rounded-lg text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800"
-                title="Inserir Link"
-              >
-                <Link2 size={14} />
-              </button>
-
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setShowHighlightMenu((v) => !v)}
-                  className="px-2 py-1 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 flex items-center gap-1"
-                  title="Marcar frase com cor (Ctrl+Shift+H)"
-                >
-                  <Highlighter size={14} className="text-amber-500" />
-                  <span className="hidden sm:inline">Marcar</span>
-                </button>
-                {showHighlightMenu && (
-                  <div className="absolute left-0 top-full mt-1.5 z-30 p-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#242424] shadow-xl flex items-center gap-1.5">
-                    {HIGHLIGHT_COLORS.map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() =>
-                          wrapSelection(`<mark class="${c.id}">`, '</mark>', 'frase marcada')
-                        }
-                        title={`Marcar em ${c.label}`}
-                        className="w-5 h-5 rounded-full hover:scale-115 transition-transform border border-black/10"
-                        style={{ backgroundColor: c.dot }}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <span className="h-4 w-px bg-neutral-300 dark:bg-neutral-700 mx-0.5" />
-
-              <button
-                type="button"
-                onClick={() => insertAtCursor('\n## Título\n')}
-                className="px-2 py-1 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 flex items-center gap-1"
-                title="Título H2"
-              >
-                <Heading2 size={14} /> H2
-              </button>
-              <button
-                type="button"
-                onClick={() => insertAtCursor('\n- [ ] Nova tarefa\n')}
-                className="px-2 py-1 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 flex items-center gap-1"
-                title="Checklist"
-              >
-                <CheckSquare size={14} /> Checklist
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  insertAtCursor('\n> [!TIP]\n> **Dica:** Escreva seu destaque aqui.\n')
-                }
-                className="px-2 py-1 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 flex items-center gap-1"
-                title="Callout"
-              >
-                <Quote size={14} /> Callout
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  insertAtCursor(
-                    '\n```kpi\n[\n  { "label": "Indicador", "value": "98%", "delta": "+5%", "color": "emerald" }\n]\n```\n'
-                  )
-                }
-                className="px-2 py-1 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 flex items-center gap-1"
-                title="Cards KPI"
-              >
-                <LayoutGrid size={14} /> KPI
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  insertAtCursor(
-                    '\n```mermaid\nflowchart LR\n    A["Ideia"] --> B["Execução"] --> C["Sucesso"]\n```\n'
-                  )
-                }
-                className="px-2 py-1 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800 flex items-center gap-1"
-                title="Diagrama Mermaid"
-              >
-                <GitBranch size={14} /> Diagrama
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowChartModal(true)}
-                className="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-500 flex items-center gap-1 ml-auto"
-              >
-                <BarChart3 size={14} /> Inserir Gráfico
-              </button>
-            </div>
-          )}
-
-          {viewMode !== 'read' && hasSelection && (
-            <div className="mb-2 inline-flex flex-wrap items-center gap-1 px-2 py-1 rounded-xl bg-neutral-900 dark:bg-[#2a2a2a] text-white border border-neutral-700 shadow-lg text-xs">
-              <span className="text-[10px] uppercase tracking-wider text-neutral-400 px-1">
-                Marcar seleção:
-              </span>
-              <button
-                type="button"
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  wrapSelection('**', '**');
-                }}
-                className="p-1 rounded hover:bg-white/15"
-                title="Negrito"
-              >
-                <Bold size={13} />
-              </button>
-              <button
-                type="button"
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  wrapSelection('*', '*');
-                }}
-                className="p-1 rounded hover:bg-white/15"
-                title="Itálico"
-              >
-                <Italic size={13} />
-              </button>
-              <button
-                type="button"
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  wrapSelection('<u>', '</u>');
-                }}
-                className="p-1 rounded hover:bg-white/15"
-                title="Sublinhado"
-              >
-                <Underline size={13} />
-              </button>
-              <button
-                type="button"
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  wrapSelection('~~', '~~');
-                }}
-                className="p-1 rounded hover:bg-white/15"
-                title="Tachado"
-              >
-                <Strikethrough size={13} />
-              </button>
-              <button
-                type="button"
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  wrapSelection('`', '`');
-                }}
-                className="p-1 rounded hover:bg-white/15"
-                title="Código"
-              >
-                <Code2 size={13} />
-              </button>
-              <span className="h-3.5 w-px bg-neutral-700 mx-0.5" />
-              {HIGHLIGHT_COLORS.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    wrapSelection(`<mark class="${c.id}">`, '</mark>');
-                  }}
-                  title={`Destacar em ${c.label}`}
-                  className="w-4 h-4 rounded-full hover:scale-115 transition-transform"
-                  style={{ backgroundColor: c.dot }}
-                />
-              ))}
-            </div>
-          )}
-
-          <div
-            className={`mt-4 pb-28 ${
-              viewMode === 'split' ? 'grid grid-cols-1 lg:grid-cols-2 gap-6 items-start' : ''
-            }`}
-          >
-            {(viewMode === 'edit' || viewMode === 'split') && (
-              <div className="relative">
-                <textarea
-                  ref={textareaRef}
-                  value={body}
-                  onChange={handleTextareaChange}
-                  onKeyDown={handleEditorKeyDown}
-                  onSelect={handleSelectionCheck}
-                  onMouseUp={handleSelectionCheck}
-                  onKeyUp={handleSelectionCheck}
-                  placeholder="Comece a escrever ou digite / para inserir títulos, blocos, gráficos, KPIs e diagramas..."
-                  className={
-                    viewMode === 'edit'
-                      ? 'w-full min-h-[55vh] py-2 bg-transparent border-0 text-[15.5px] leading-relaxed outline-none resize-none text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 dark:placeholder:text-neutral-600'
-                      : 'w-full min-h-[58vh] p-4 rounded-2xl bg-neutral-50/80 dark:bg-[#202020] border border-neutral-200/80 dark:border-neutral-800 text-sm font-mono leading-relaxed outline-none focus:border-indigo-500/70 resize-y text-neutral-800 dark:text-neutral-200'
-                  }
-                />
-
-                {slashOpen && filteredSlashItems.length > 0 && (
-                  <div className="absolute left-0 top-12 z-30 w-80 max-h-96 overflow-y-auto rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#242424] shadow-2xl p-1.5 space-y-0.5">
-                    <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-400 flex items-center justify-between">
-                      <span>Inserir Bloco</span>
-                      {slashQuery && <span className="font-mono">/{slashQuery}</span>}
-                    </div>
-                    {filteredSlashItems.map((item, idx) => {
-                      const Icon = item.icon;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onMouseEnter={() => setSlashActiveIdx(idx)}
-                          onClick={() => handleSlashSelect(item)}
-                          className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors ${
-                            idx === slashActiveIdx
-                              ? 'bg-indigo-500/12'
-                              : 'hover:bg-indigo-500/10'
-                          }`}
-                        >
-                          <div className="p-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-indigo-600 dark:text-indigo-400">
-                            <Icon size={15} />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-xs font-semibold text-neutral-800 dark:text-neutral-100">
-                              {item.label}
-                            </div>
-                            <div className="text-[11px] text-neutral-500 truncate">
-                              {item.desc}
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {(viewMode === 'read' || viewMode === 'split') && (
-              <div
-                className={
-                  viewMode === 'split'
-                    ? 'p-5 rounded-2xl border border-neutral-200/70 dark:border-neutral-800/90 bg-white dark:bg-[#1c1c1c] min-h-[58vh]'
-                    : ''
-                }
-              >
-                <MarkdownRenderer
-                  content={body}
-                  theme={theme}
-                  onToggleCheckbox={handleToggleCheckbox}
-                />
-              </div>
-            )}
+          <div className="pb-32">
+            <NotionEditor
+              ref={notionEditorRef}
+              docId={docId}
+              initialBody={body}
+              onChangeBody={onChangeBody}
+              onOpenChartModal={() => setShowChartModal(true)}
+            />
           </div>
         </div>
       </div>
@@ -1113,7 +545,7 @@ export default function Editor({
         isOpen={showChartModal}
         theme={theme}
         onClose={() => setShowChartModal(false)}
-        onInsert={(block) => insertAtCursor(block)}
+        onInsert={(configJson) => notionEditorRef.current?.insertChart(configJson)}
       />
     </div>
   );

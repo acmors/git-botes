@@ -41,6 +41,11 @@ function sanitizeFileName(title) {
   return cleaned || 'Sem título';
 }
 
+function getFolderFromPath(path = '') {
+  const idx = path.lastIndexOf('/');
+  return idx === -1 ? '' : path.slice(0, idx);
+}
+
 export default function App() {
   const [config, setConfig] = useState(() => getConfig());
   const [session, setSession] = useState(() => getSession());
@@ -48,6 +53,8 @@ export default function App() {
 
   const [notes, setNotes] = useState([]);
   const [loadingTree, setLoadingTree] = useState(false);
+
+  const [docId, setDocId] = useState(0);
   const [selectedPath, setSelectedPath] = useState('');
   const [isDraftNew, setIsDraftNew] = useState(false);
   const [draftFolder, setDraftFolder] = useState('');
@@ -68,7 +75,6 @@ export default function App() {
   const [saveStatus, setSaveStatus] = useState('saved');
   const [saveError, setSaveError] = useState('');
 
-  const [viewMode, setViewMode] = useState('read');
   const [favorites, setFavorites] = useState(() => getFavorites());
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -77,6 +83,31 @@ export default function App() {
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
 
   const autosaveTimer = useRef(null);
+  const titleFocusedRef = useRef(false);
+  const savingInFlightRef = useRef(false);
+
+  const stateRef = useRef({
+    config,
+    session,
+    selectedPath,
+    isDraftNew,
+    draftFolder,
+    activeSha,
+    meta,
+    body,
+    notes,
+  });
+  stateRef.current = {
+    config,
+    session,
+    selectedPath,
+    isDraftNew,
+    draftFolder,
+    activeSha,
+    meta,
+    body,
+    notes,
+  };
 
   useEffect(() => {
     const root = document.documentElement;
@@ -91,52 +122,60 @@ export default function App() {
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
   const displayedNotes = useMemo(() => {
-    if (!isDraftNew || !selectedPath) return notes;
+    if (!selectedPath) return notes;
     const liveName = sanitizeFileName(meta.title);
-    const livePath = draftFolder ? `${draftFolder}/${liveName}.md` : `${liveName}.md`;
-    if (notes.some((n) => n.path === livePath)) return notes;
-    return [...notes, { path: livePath, sha: null, isDraft: true }];
+    const folder = isDraftNew ? draftFolder : getFolderFromPath(selectedPath);
+    const livePath = folder ? `${folder}/${liveName}.md` : `${liveName}.md`;
+
+    if (isDraftNew) {
+      if (notes.some((n) => n.path === livePath)) return notes;
+      return [...notes, { path: livePath, sha: null, isDraft: true }];
+    }
+
+    return notes.map((n) =>
+      n.path === selectedPath ? { ...n, path: livePath } : n
+    );
   }, [notes, isDraftNew, selectedPath, meta.title, draftFolder]);
 
   const activeDisplayPath = useMemo(() => {
-    if (!isDraftNew) return selectedPath;
+    if (!selectedPath) return '';
     const liveName = sanitizeFileName(meta.title);
-    return draftFolder ? `${draftFolder}/${liveName}.md` : `${liveName}.md`;
+    const folder = isDraftNew ? draftFolder : getFolderFromPath(selectedPath);
+    return folder ? `${folder}/${liveName}.md` : `${liveName}.md`;
   }, [isDraftNew, selectedPath, meta.title, draftFolder]);
 
   const tree = useMemo(() => buildNoteTree(displayedNotes), [displayedNotes]);
 
-  const refreshTree = useCallback(
-    async (autoSelectFirst = false) => {
-      if (!config || !session) return;
-      setLoadingTree(true);
-      try {
-        const list = await listNotes(config);
-        setNotes(list);
-        if (autoSelectFirst && list.length > 0 && !selectedPath) {
-          const welcome =
-            list.find((n) => n.path.toLowerCase().includes('bem-vindo')) || list[0];
-          loadNote(welcome.path, config);
-        }
-      } catch (err) {
-        console.error('Erro ao listar árvore:', err);
-      } finally {
-        setLoadingTree(false);
+  const refreshTree = useCallback(async (autoSelectFirst = false) => {
+    const { config: cfg, session: sess, selectedPath: sel } = stateRef.current;
+    if (!cfg || !sess) return;
+    setLoadingTree(true);
+    try {
+      const list = await listNotes(cfg);
+      setNotes(list);
+      if (autoSelectFirst && list.length > 0 && !sel) {
+        const welcome =
+          list.find((n) => n.path.toLowerCase().includes('bem-vindo')) || list[0];
+        loadNote(welcome.path, cfg);
       }
-    },
-    [config, session, selectedPath]
-  );
+    } catch (err) {
+      console.error('Erro ao listar árvore:', err);
+    } finally {
+      setLoadingTree(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (config && session) {
       refreshTree(true);
     }
-  }, [config, session]);
+  }, [config, session, refreshTree]);
 
   async function loadNote(path, cfgOverride) {
-    const activeCfg = cfgOverride || config;
+    const activeCfg = cfgOverride || stateRef.current.config;
     if (!activeCfg || !path) return;
-    if (isDraftNew && path === activeDisplayPath) return;
+    if (path === activeDisplayPath) return;
+
     clearTimeout(autosaveTimer.current);
     setLoadingNote(true);
     setSaveError('');
@@ -150,6 +189,7 @@ export default function App() {
       setMeta(parsed.meta);
       setBody(parsed.body);
       setSaveStatus('saved');
+      setDocId((id) => id + 1);
     } catch (err) {
       setSaveStatus('error');
       setSaveError(err.message);
@@ -159,61 +199,117 @@ export default function App() {
   }
 
   const performSave = useCallback(
-    async ({ force = false, metaOverride, bodyOverride } = {}) => {
-      if (!config || !session || !selectedPath) return;
+    async ({ force = false, allowRename = true } = {}) => {
+      const {
+        config: cfg,
+        session: sess,
+        selectedPath: curPath,
+        isDraftNew: curIsDraft,
+        draftFolder: curFolder,
+        activeSha: curSha,
+        meta: curMeta,
+        body: curBody,
+        notes: curNotes,
+      } = stateRef.current;
+
+      if (!cfg || !sess || !curPath || savingInFlightRef.current) return;
       clearTimeout(autosaveTimer.current);
+      savingInFlightRef.current = true;
       setSaveStatus('saving');
       setSaveError('');
 
-      const currentMeta = metaOverride || meta;
-      const currentBody = bodyOverride !== undefined ? bodyOverride : body;
       const today = new Date().toISOString().slice(0, 10);
-      const resolvedTitle = (currentMeta.title || '').trim() || 'Sem título';
+      const resolvedTitle = (curMeta.title || '').trim() || 'Sem título';
 
       const nextMeta = {
-        ...currentMeta,
+        ...curMeta,
         title: resolvedTitle,
-        author: currentMeta.author || session.name,
-        updatedBy: session.name,
+        author: curMeta.author || sess.name,
+        updatedBy: sess.name,
         updatedAt: today,
       };
-      const serialized = serializeFrontmatter(nextMeta, currentBody);
+      const serialized = serializeFrontmatter(nextMeta, curBody);
 
-      let targetPath = selectedPath;
-      if (isDraftNew) {
-        const baseName = sanitizeFileName(resolvedTitle);
-        let candidate = draftFolder ? `${draftFolder}/${baseName}.md` : `${baseName}.md`;
+      const folder = curIsDraft ? curFolder : getFolderFromPath(curPath);
+      const desiredBase = sanitizeFileName(resolvedTitle);
+      const desiredPath = folder ? `${folder}/${desiredBase}.md` : `${desiredBase}.md`;
+
+      const needsCreate = curIsDraft;
+      const needsRename =
+        !curIsDraft &&
+        allowRename &&
+        !titleFocusedRef.current &&
+        desiredPath !== curPath;
+
+      let targetPath = curPath;
+      if (needsCreate || needsRename) {
+        let candidate = desiredPath;
         let counter = 2;
-        while (notes.some((n) => n.path.toLowerCase() === candidate.toLowerCase())) {
-          candidate = draftFolder
-            ? `${draftFolder}/${baseName} (${counter}).md`
-            : `${baseName} (${counter}).md`;
+        while (
+          curNotes.some(
+            (n) =>
+              n.path.toLowerCase() === candidate.toLowerCase() &&
+              n.path !== curPath
+          )
+        ) {
+          candidate = folder
+            ? `${folder}/${desiredBase} (${counter}).md`
+            : `${desiredBase} (${counter}).md`;
           counter++;
         }
         targetPath = candidate;
       }
 
       try {
-        let shaToUse = isDraftNew ? null : activeSha;
-        if (force && !isDraftNew) {
-          const latest = await getRawFile(config, targetPath);
+        let shaToUse = needsCreate || needsRename ? null : curSha;
+        if (force && !needsCreate && !needsRename) {
+          const latest = await getRawFile(cfg, targetPath);
           shaToUse = latest.sha;
         }
+
         const res = await saveRawFile(
-          config,
+          cfg,
           targetPath,
           serialized,
           shaToUse,
-          `[${session.name}] ${isDraftNew ? 'Cria' : 'Atualiza'} ${targetPath}`
+          `[${sess.name}] ${needsCreate ? 'Cria' : needsRename ? 'Renomeia' : 'Atualiza'} ${targetPath}`
         );
+
+        if (needsRename && curSha) {
+          try {
+            await deleteRawFile(
+              cfg,
+              curPath,
+              curSha,
+              `[${sess.name}] Renomeia ${curPath} para ${targetPath}`
+            );
+          } catch (delErr) {
+            console.warn('Não foi possível remover o caminho antigo:', delErr);
+          }
+        }
+
         setActiveSha(res.sha);
-        setMeta(nextMeta);
+        setMeta((prev) => ({
+          ...prev,
+          author: nextMeta.author,
+          updatedBy: nextMeta.updatedBy,
+          updatedAt: nextMeta.updatedAt,
+        }));
         setSelectedPath(targetPath);
-        if (isDraftNew) {
+
+        if (needsCreate || needsRename) {
           setIsDraftNew(false);
           setDraftFolder('');
-          await refreshTree(false);
+          setNotes((prev) => {
+            const withoutOld = prev.filter((n) => n.path !== curPath && n.path !== targetPath);
+            return [...withoutOld, { path: targetPath, sha: res.sha }];
+          });
+        } else {
+          setNotes((prev) =>
+            prev.map((n) => (n.path === targetPath ? { ...n, sha: res.sha } : n))
+          );
         }
+
         setSaveStatus('saved');
         clearDraft(targetPath);
       } catch (err) {
@@ -223,37 +319,54 @@ export default function App() {
           setSaveStatus('error');
           setSaveError(err.message);
         }
+      } finally {
+        savingInFlightRef.current = false;
       }
     },
-    [config, session, selectedPath, meta, body, activeSha, isDraftNew, draftFolder, notes, refreshTree]
+    []
   );
 
   const scheduleAutosave = useCallback(
     (nextMeta, nextBody) => {
-      if (!selectedPath) return;
+      const { selectedPath: curPath, isDraftNew: curIsDraft } = stateRef.current;
+      if (!curPath) return;
       setSaveStatus('dirty');
-      saveDraft(selectedPath, serializeFrontmatter(nextMeta, nextBody));
+      saveDraft(curPath, serializeFrontmatter(nextMeta, nextBody));
       clearTimeout(autosaveTimer.current);
 
-      const delay = isDraftNew ? 2500 : 2500;
       autosaveTimer.current = setTimeout(() => {
-        if (isDraftNew && !(nextMeta.title || '').trim() && !(nextBody || '').trim()) {
+        if (titleFocusedRef.current) return;
+        const latest = stateRef.current;
+        if (
+          curIsDraft &&
+          !(latest.meta.title || '').trim() &&
+          !(latest.body || '').trim()
+        ) {
           return;
         }
-        performSave({ metaOverride: nextMeta, bodyOverride: nextBody });
-      }, delay);
+        performSave({ allowRename: true });
+      }, 2200);
     },
-    [selectedPath, isDraftNew, performSave]
+    [performSave]
   );
 
   const handleMetaChange = (nextMeta) => {
     setMeta(nextMeta);
-    scheduleAutosave(nextMeta, body);
+    stateRef.current.meta = nextMeta;
+    scheduleAutosave(nextMeta, stateRef.current.body);
   };
 
   const handleBodyChange = (nextBody) => {
     setBody(nextBody);
-    scheduleAutosave(meta, nextBody);
+    stateRef.current.body = nextBody;
+    scheduleAutosave(stateRef.current.meta, nextBody);
+  };
+
+  const handleTitleCommit = () => {
+    const latest = stateRef.current;
+    if (!latest.selectedPath) return;
+    if (!(latest.meta.title || '').trim() && !(latest.body || '').trim()) return;
+    performSave({ allowRename: true });
   };
 
   useEffect(() => {
@@ -263,12 +376,15 @@ export default function App() {
         setSearchOpen((v) => !v);
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        if (selectedPath) performSave();
+        if (stateRef.current.selectedPath) {
+          titleFocusedRef.current = false;
+          performSave({ allowRename: true });
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedPath, performSave]);
+  }, [performSave]);
 
   const handleCreateNote = (folderPath = '', suggestedTitle = '') => {
     clearTimeout(autosaveTimer.current);
@@ -279,11 +395,7 @@ export default function App() {
       ? `${cleanFolder}/${sanitizeFileName(initialTitle)}.md`
       : `${sanitizeFileName(initialTitle)}.md`;
 
-    setIsDraftNew(true);
-    setDraftFolder(cleanFolder);
-    setSelectedPath(tempPath);
-    setActiveSha(null);
-    setMeta({
+    const freshMeta = {
       title: initialTitle,
       icon: '📄',
       cover: '',
@@ -291,11 +403,17 @@ export default function App() {
       author: session?.name || 'Usuário',
       updatedBy: session?.name || 'Usuário',
       updatedAt: today,
-    });
+    };
+
+    setIsDraftNew(true);
+    setDraftFolder(cleanFolder);
+    setSelectedPath(tempPath);
+    setActiveSha(null);
+    setMeta(freshMeta);
     setBody('');
     setSaveStatus('dirty');
     setSaveError('');
-    setViewMode('edit');
+    setDocId((id) => id + 1);
     setFocusTitleToken((n) => n + 1);
   };
 
@@ -313,13 +431,14 @@ export default function App() {
     }
     if (!window.confirm(`Excluir permanentemente "${path}"?`)) return;
     try {
-      let sha = notes.find((n) => n.path === path)?.sha;
+      const realPath = path === activeDisplayPath ? selectedPath : path;
+      let sha = notes.find((n) => n.path === realPath)?.sha;
       if (!sha) {
-        const file = await getRawFile(config, path);
+        const file = await getRawFile(config, realPath);
         sha = file.sha;
       }
-      await deleteRawFile(config, path, sha, `[${session?.name}] Exclui ${path}`);
-      if (selectedPath === path) {
+      await deleteRawFile(config, realPath, sha, `[${session?.name}] Exclui ${realPath}`);
+      if (selectedPath === realPath) {
         setSelectedPath('');
         setActiveSha(null);
       }
@@ -407,6 +526,7 @@ export default function App() {
         </div>
       ) : selectedPath ? (
         <Editor
+          docId={docId}
           notePath={activeDisplayPath}
           meta={meta}
           body={body}
@@ -414,15 +534,20 @@ export default function App() {
           saveError={saveError}
           isFavorite={favorites.includes(selectedPath)}
           theme={theme}
-          viewMode={viewMode}
           focusTitleToken={focusTitleToken}
           sidebarCollapsed={sidebarCollapsed}
           onExpandSidebar={() => setSidebarCollapsed(false)}
-          onChangeViewMode={setViewMode}
           onChangeMeta={handleMetaChange}
+          onTitleFocusChange={(focused) => {
+            titleFocusedRef.current = focused;
+          }}
+          onTitleCommit={handleTitleCommit}
           onChangeBody={handleBodyChange}
-          onSave={() => performSave()}
-          onForceOverwrite={() => performSave({ force: true })}
+          onSave={() => {
+            titleFocusedRef.current = false;
+            performSave({ allowRename: true });
+          }}
+          onForceOverwrite={() => performSave({ force: true, allowRename: false })}
           onReloadFromRemote={() => loadNote(selectedPath)}
           onToggleFavorite={handleToggleFavorite}
         />
