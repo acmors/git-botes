@@ -219,3 +219,14 @@
 .code-theme-sql .hljs-title {
   color: #e5e7eb;
 }
+
+.mermaid-container svg,
+.mermaid-modal-svg svg {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+.mermaid-container svg {
+  max-height: 520px;
+}
